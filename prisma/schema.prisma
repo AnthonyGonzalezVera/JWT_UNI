@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+
+ generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "windows"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+
+}
+
+enum Rol {
+  ESTUDIANTE
+  DOCENTE
+}
+
+model Login {
+  id_login   Int      @id @default(autoincrement())
+  email      String   @unique
+  password   String   // hash con bcrypt
+  rol        Rol
+  
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  
+  estudiante Estudiante?
+  docente    Docente?
+}
+
+model Especialidad {
+  id_especialidad Int       @id @default(autoincrement())
+  nombre          String
+
+  docentes        Docente[]
+}
+
+model Docente {
+  id_docente      Int       @id @default(autoincrement())
+  nombre          String
+  apellido        String
+  telefono        Int?
+  id_especialidad Int
+  especialidad    Especialidad @relation(fields: [id_especialidad], references: [id_especialidad])
+
+  materias        Materia[]    
+}
+
+model Carrera {
+  id_carrera  Int        @id @default(autoincrement())
+  nombre      String
+
+  estudiantes Estudiante[]
+  materias    Materia[]
+}
+
+model Ciclo {
+  id_ciclo  Int      @id @default(autoincrement())
+  nombre    String
+
+  materias  Materia[]
+}
+
+model Materia {
+  id_materia   Int      @id @default(autoincrement())
+  nombre       String
+  id_docente   Int
+  id_carrera   Int
+  id_ciclo     Int
+
+  docente      Docente @relation(fields: [id_docente], references: [id_docente])
+  carrera      Carrera @relation(fields: [id_carrera], references: [id_carrera])
+  ciclo        Ciclo   @relation(fields: [id_ciclo], references: [id_ciclo])
+}
+
+model Estudiante {
+  id_estudiante Int      @id @default(autoincrement())
+  nombre        String
+  apellido      String
+  matricula     String
+  id_carrera    Int
+
+  carrera       Carrera  @relation(fields: [id_carrera], references: [id_carrera])
+}
